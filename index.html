@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Země pod lupou · Zeměpisná křížovka</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3eb;color:#243b39;font:16px/1.5 "Avenir Next","Segoe UI",sans-serif}main{max-width:980px;margin:auto;padding:28px 20px}header{position:relative;overflow:hidden;background:#183c3c;color:white;padding:28px 36px;border-radius:20px}header:after{content:"";position:absolute;right:-46px;bottom:-112px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#ffdc80 0 16%,#e0804b 16% 32%,#ad5e3d 32% 51%,#e4ad62 51% 66%,#779081 66% 69%,#315655 69%);opacity:.85}header>*{position:relative;z-index:1}small{font-weight:750;letter-spacing:.13em;text-transform:uppercase}h1{font: bold clamp(35px,6vw,60px)/1.08 Georgia,serif;margin:10px 0}header p{max-width:65%;margin:0}section{background:#fffdf8;border:1px solid #d5d9ce;border-radius:16px;padding:20px}article{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-top:16px;align-items:start}h2{font: bold 24px Georgia,serif;margin:0 0 12px}.row{display:flex;align-items:center;width:100%;border:0;background:none;color:inherit;padding:1px 0;cursor:pointer;text-align:left;border-radius:5px}.row[aria-current=true]{background:#e2eee8}.row:nth-child(9){margin-top:8px}.num{width:24px;flex:none;font:12px monospace;text-align:center}.cell,.space{width:var(--unit);height:var(--unit);flex:none}.cell{display:grid;place-items:center;background:white;border:1px solid #adbcb2;margin-right:0;font:bold clamp(11px,2.4vw,16px) monospace}.key{background:#ffe29d;border-color:#a78643}.row[aria-current=true] .cell{border-color:#307369}.row.done .num{color:#176752;font-weight:bold}#grid{--unit:min(29px,calc((100% - 25px) / var(--cols)))}aside{position:sticky;top:12px}aside section{border-top:5px solid #d9a74b}#clue{font:24px/1.35 Georgia,serif;margin:15px 0 20px}input{width:100%;padding:10px;font:600 19px monospace;letter-spacing:.09em;border:1px solid #879e95;border-radius:7px;text-transform:uppercase}label{display:block;font-size:14px;margin-bottom:5px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions button{cursor:pointer;background:#245c52;color:white;border:0;border-radius:7px;padding:10px 14px;font:inherit}.actions button+button{background:#e7eee8;color:#284f46}#status{min-height:1.5em;margin-bottom:0}progress{width:100%;accent-color:#287760;height:10px}footer{margin-top:14px;font-size:14px}#secret{font:bold clamp(18px,3vw,26px) monospace;letter-spacing:.1em;white-space:pre-wrap}button:focus-visible,input:focus-visible{outline:3px solid #357dbc;outline-offset:2px}@media(max-width:720px){main{padding:10px}article{display:flex;flex-direction:column}article>*{width:100%}aside{position:static;order:-1}section{padding:14px}header{padding:20px}header:after{width:165px;height:165px;right:-60px;bottom:-70px}header p{max-width:84%}#clue{font-size:20px;margin:8px 0}#grid{--unit:min(28px,calc((100% - 25px) / var(--cols)))}}
+.cell,.space{height:auto;aspect-ratio:1}.cell{display:block;min-width:0;padding:0;text-align:center;border-radius:3px;letter-spacing:0;color:#183c3c}.cell:focus{outline:2px solid #156785;outline-offset:-2px;background:#d9eef4}.row{cursor:default}#answer{display:flex;gap:3px;margin-top:8px}#answer .cell{width:min(36px,calc((100% - 24px) / var(--length)));font-size:18px}</style><main><header><small>Zeměpisná křížovka</small><h1>Země pod lupou</h1><p>Vyřeš šestnáct legend. Zlatá políčka čtená shora dolů ukrývají dvě slova.</p></header>
+<article><section><h2>Křížovka</h2><div id="grid" aria-label="Vyber řádek křížovky"></div><footer><span id="count"></span><progress id="progress" max="16" value="0"></progress></footer></section><aside><section><small id="number"></small><p id="clue"></p><form id="form"><div id="label"></div><div id="answer" role="group" aria-labelledby="label"></div><div class="actions"><button>Zkontrolovat</button><button type="button" id="next">Další řádek →</button></div></form><p id="status" role="status"></p></section><section style="margin-top:14px"><h2>Tajenka</h2><div id="secret"></div></section></aside></article></main>
+<script>
+const data=[
+["KYSLÍK","S","Který plyn ze vzduchu člověk potřebuje k dýchání?"],
+["PLÁŠŤ","L","Která vrstva Země leží mezi kůrou a jádrem?"],
+["USAZENÉ","U","Jak říkáme horninám, které vznikají ukládáním částic, třeba písku, a jejich postupným zpevňováním?"],
+["HORNINA","N","Žula, čedič i pískovec mají společné označení. Jak se nazývá přírodnina složená z jednoho nebo více minerálů?"],
+["ŽELEZO","E","Který kov má značku Fe a tvoří hlavní část zemského jádra?"],
+["ČEDIČ","Č","Jak se jmenuje tmavá výlevná hornina, která tvoří velkou část oceánské kůry?"],
+["NIKL","N","Který kov se značkou Ni najdeme v zemském jádře spolu se železem?"],
+["KŘEMÍK","Í","Který prvek má značku Si a spolu s kyslíkem patří k nejhojnějším prvkům zemské kůry?"],
+["BIOSFÉRA","S","Do které geosféry patří dub, žlabatka i člověk? Odpověz v prvním pádě."],
+["JÁDRO","O","Která část Země leží nejhlouběji a dělí se na vnější a vnitřní?"],
+["DUSÍK","U","Který plyn tvoří největší část dnešní zemské atmosféry?"],
+["LITOSFÉRA","S","Jak se nazývá pevný obal Země tvořený kůrou a nejsvrchnější částí pláště?"],
+["ATMOSFÉRA","T","Jak se odborně nazývá vzdušný obal Země, ve kterém vznikají oblaka?"],
+["MAGMA","A","Jak se nazývá horninová tavenina pod zemským povrchem? Po výlevu na povrch jí říkáme láva."],
+["VYVŘELÉ","V","Jak jedním českým slovem označujeme horniny vzniklé tuhnutím magmatu nebo lávy?"],
+["TLAK","A","Která fyzikální veličina se měří v pascalech a směrem do nitra Země roste?"]
+];
+const $=id=>document.getElementById(id);
+const positions=data.map(([word,key])=>word.indexOf(key));
+const left=Math.max(...positions);
+const cols=left+Math.max(...data.map(([w],i)=>w.length-positions[i]));
+$('grid').style.setProperty('--cols',cols);
+const solved=data.map(()=>false);
+const letters=data.map(([word])=>Array(word.length).fill(''));
+const gridCells=[],rows=[];
+let active=0,answerCells=[];
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function refresh(){
+ const total=solved.filter(Boolean).length;
+ $('count').textContent='Vyřešeno '+total+' z 16';
+ $('progress').value=total;
+ const keys=data.map(([,key],i)=>solved[i]?key:'·');
+ $('secret').textContent=keys.slice(0,8).join('')+' '+keys.slice(8).join('');
+}
+function sync(i){
+ gridCells[i].forEach((cell,j)=>{
+  for(const field of [cell,answerCells[j]]){
+   field.value=letters[i][j];field.readOnly=solved[i];
+  }
+ });
+}
+function makeCell(i,j,inGrid){
+ const cell=document.createElement('input');
+ cell.className='cell'+(positions[i]===j?' key':'');
+ cell.autocomplete='off';cell.spellcheck=false;cell.setAttribute('autocapitalize','characters');
+ cell.setAttribute('aria-label','Řádek '+(i+1)+', písmeno '+(j+1));
+ const peers=()=>inGrid?gridCells[i]:answerCells;
+ cell.onfocus=()=>{if(active!==i) select(i);cell.select();};
+ cell.onclick=()=>cell.select();
+ function write(value){
+  if(solved[i])return;
+  const chars=Array.from(value.normalize('NFC').toLocaleUpperCase('cs')).filter(ch=>/^[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]$/.test(ch)).slice(0,letters[i].length-j);
+  if(chars.length)letters[i].splice(j,chars.length,...chars);
+  else letters[i][j]='';
+  sync(i);$('status').textContent='';
+  const dest=peers()[Math.min(j+chars.length,letters[i].length-1)];
+  dest.focus();dest.select();
+ }
+ cell.oninput=e=>{if(!e.isComposing)write(e.data||cell.value);};
+ cell.onpaste=e=>{e.preventDefault();write(e.clipboardData.getData('text'));};
+ cell.onkeydown=e=>{
+  if(e.key==='Enter'){e.preventDefault();check();return;}
+  if(e.key==='Backspace'&&!solved[i]){
+   e.preventDefault();const pos=letters[i][j]?j:Math.max(0,j-1);
+   letters[i][pos]='';sync(i);peers()[pos].focus();$('status').textContent='';return;
+  }
+  const step={ArrowLeft:-1,ArrowRight:1}[e.key];
+  if(step){e.preventDefault();peers()[j+step]?.focus();}
+ };
+ return cell;
+}
+function select(i){
+ active=i;$('number').textContent='Legenda '+(i+1)+' z 16';$('clue').textContent=data[i][2];
+ $('label').textContent='Tvoje odpověď · '+data[i][0].length+' písmen';
+ rows.forEach((row,k)=>row.setAttribute('aria-current',String(i===k)));
+ $('answer').style.setProperty('--length',letters[i].length);
+ answerCells=letters[i].map((_,j)=>makeCell(i,j,false));
+ $('answer').replaceChildren(...answerCells);
+ sync(i);$('status').textContent=solved[i]?'Tento řádek je správně.':'';
+}
+function check(){
+ const i=active,word=data[i][0];
+ if(plain(letters[i].join(''))!==plain(word)){
+  $('status').textContent=letters[i].includes('')?'Ještě doplň všechna písmena.':'Zkus to znovu. Přečti si legendu ještě jednou.';return;
+ }
+ letters[i]=Array.from(word);solved[i]=true;rows[i].classList.add('done');sync(i);refresh();
+ $('status').textContent=solved.every(Boolean)?'Hotovo! Tajenka zní Sluneční soustava.':'Správně! V tajence přibylo písmeno '+data[i][1]+'.';
+ $('next').focus();
+}
+data.forEach(([word],i)=>{
+ const row=document.createElement('div');row.className='row';
+ row.innerHTML='<span class="num">'+(i+1)+'</span>'+'<span class="space"></span>'.repeat(left-positions[i]);
+ const cells=Array.from(word,(_,j)=>makeCell(i,j,true));
+ row.append(...cells);rows.push(row);gridCells.push(cells);$('grid').append(row);
+ row.onclick=e=>{if(e.target.tagName!=='INPUT')cells[0].focus();};
+});
+$('form').onsubmit=e=>{e.preventDefault();check();};
+$('next').onclick=()=>{
+ let i=(active+1)%data.length;
+ for(let step=0;step<data.length-1 && solved[i];step++)i=(i+1)%data.length;
+ select(i);answerCells[Math.max(0,letters[i].indexOf(''))].focus();
+};
+refresh();select(0);
+</script></html>
